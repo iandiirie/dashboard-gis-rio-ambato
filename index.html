@@ -1,0 +1,2297 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet-search.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title>Dashboard GIS Hidrosocial del río Ambato</title>
+    </head>
+    <body>
+        <!-- MODAL "ACERCA DE" -->
+        <div id="infoModal" class="info-modal-overlay">
+            <div class="info-modal">
+                <div class="info-modal-header">
+                    <h3>Dashboard GIS Hidrosocial del Río Ambato</h3>
+                    <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')">&times;</button>
+                </div>
+                <div class="info-modal-body">
+                    <h4>Objetivo del Proyecto</h4>
+                    <p>
+                        Esta herramienta GIS integra datos ambientales, sociales e institucionales del tramo del
+                        <strong>Río Ambato</strong> (San Luis de Tilulún a Miraflores, provincia de Tungurahua, Ecuador)
+                        para el análisis hidrosocial y la toma de decisiones en rehabilitación ribereña.
+                    </p>
+                    <p>
+                        El dashboard combina imágenes satelitales, subtramos priorizados bajo el enfoque GIRH
+                        (Gestión Integrada de Recursos Hídricos), zonas de intervención, erosión de ribera,
+                        calidad de agua, descargas visibles, residuos sólidos, actores institucionales y
+                        reportes comunitarios en una sola plataforma interactiva.
+                    </p>
+
+                    <h4>Capas del Mapa</h4>
+                    <ul>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#1a41fc"></div> Imagen satelital (fondo)</div></li>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#1a41fc"></div> Tramo del río (línea azul)</div></li>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#ff0024"></div> Subtramos priorizados GIRH (Crítica / Alta)</div></li>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#ff8700"></div> Zonas de intervención (Alta / Media)</div></li>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#ff0024"></div> Erosión de ribera (Alta / Media)</div></li>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#ff1000"></div> Puntos de muestreo de calidad de agua</div></li>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#ff9800"></div> Descargas visibles (industrial, doméstica, comercial)</div></li>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#ff7f00"></div> Residuos sólidos acumulados</div></li>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#85b66f"></div> Accesos peatonales al río</div></li>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#d5b43c"></div> Actores hidrosociales (GAD, EMAPA, comunidades)</div></li>
+                        <li><div class="layer-item"><div class="layer-dot" style="background:#ff002c"></div> Reportes comunitarios (Negativa / Positiva)</div></li>
+                    </ul>
+
+                    <h4>Cómo Usar el Mapa</h4>
+                    <div class="instruction-step">
+                        <div class="step-num">1</div>
+                        <div>Haga <strong>clic en cualquier elemento</strong> del mapa para ver sus datos attributes y fotografías de campo.</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-num">2</div>
+                        <div>Use el <strong>árbol de capas</strong> (esquina superior derecha) para activar o desactivar capas individuales.</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-num">3</div>
+                        <div>Use el <strong>panel de filtros</strong> (esquina inferior derecha, icono de filtro) para filtrar elementos por nivel de prioridad.</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-num">4</div>
+                        <div>Use la <strong>lupa</strong> para buscar subtramos por nombre.</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-num">5</div>
+                        <div>Use la <strong>regla</strong> para medir distancias y áreas sobre el mapa.</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-num">6</div>
+                        <div><strong>Pase el mouse</strong> sobre las líneas de los subtramos para ver información resumida.</div>
+                    </div>
+                    <div class="instruction-step">
+                        <div class="step-num">7</div>
+                        <div>Presione el botón <strong>casa</strong> (esquina superior izquierda) para volver a la vista inicial del mapa.</div>
+                    </div>
+
+                    <h4>Ubicación</h4>
+                    <p>
+                        Provincia de Tungurahua, Ecuador<br>
+                        Coordenadas: 1.21°S - 78.60°O<br>
+                        Tramo: San Luis de Tilulún a Miraflores
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL DE CONCLUSIONES -->
+        <div id="conclusionsModal" class="conclusions-modal-overlay">
+            <div class="conclusions-modal">
+                <div class="conclusions-header">
+                    <h3><i class="fas fa-clipboard-check"></i> Conclusiones del Estudio</h3>
+                    <button class="conclusions-close" onclick="document.getElementById('conclusionsModal').classList.remove('active')">&times;</button>
+                </div>
+                <div class="conclusions-body">
+
+                    <!-- HALLAZGOS PRINCIPALES -->
+                    <div class="accordion-section">
+                        <button class="accordion-toggle open" onclick="toggleAccordion(this)">
+                            <span><i class="fas fa-search"></i> Hallazgos Principales</span>
+                            <i class="fas fa-chevron-down acc-icon"></i>
+                        </button>
+                        <div class="accordion-content open">
+                            <div class="accordion-inner">
+                                <p>El análisis hidrosocial del tramo del Río Ambato (San Luis de Tilulún a Miraflores, Tungurahua) revela una situación ambiental crítica que requiere atención inmediata.</p>
+                                <div class="finding-card">
+                                    <div class="finding-num">DATOS GENERALES</div>
+                                    <div class="finding-text">32 features mapeadas en 10 capas GIS — 75% de los problemas son prioridad Alta o Crítica. Ningún elemento fue clasificado como Baja prioridad.</div>
+                                </div>
+                                <div class="finding-card">
+                                    <div class="finding-num">CONTAMINACIÓN</div>
+                                    <div class="finding-text">5 descargas visibles (1 industrial, 1 comercial, 3 domésticas), todas con flujo intermitente, agua turbia y presencia de espuma. 4 de 5 están en el sector Molinos/Tilulún.</div>
+                                </div>
+                                <div class="finding-card">
+                                    <div class="finding-num">RESIDUOS</div>
+                                    <div class="finding-text">4 puntos de acumulación de residuos sólidos. 3 de 4 con cantidad "Alta" y riesgo ambiental, sanitario y social simultáneamente.</div>
+                                </div>
+                                <div class="finding-card">
+                                    <div class="finding-num">CALIDAD DEL AGUA</div>
+                                    <div class="finding-text">3 puntos de muestreo con resultados de laboratorio NULL (pH, turbidez, OD, DBO, DQO no integrados). 2 de 3 puntos en estado "Crítico".</div>
+                                </div>
+                                <div class="finding-card">
+                                    <div class="finding-num">PERCEPCIÓN COMUNITARIA</div>
+                                    <div class="finding-text">2 reportes comunitarios, ambos con percepción "Negativa". El reporte de Parque El Sueño describe olor y residuos con frecuencia "Permanente".</div>
+                                </div>
+                                <div class="finding-card">
+                                    <div class="finding-num">PUNTO MÁS CRÍTICO</div>
+                                    <div class="finding-text">Parque El Sueño concentra el mayor puntaje GIRH (4.54/Crítica): erosión activa, descargas confirmadas, quejas permanentes, residuos y acceso deteriorado.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONCLUSIONES -->
+                    <div class="accordion-section">
+                        <button class="accordion-toggle" onclick="toggleAccordion(this)">
+                            <span><i class="fas fa-lightbulb"></i> Conclusiones Académicas</span>
+                            <i class="fas fa-chevron-down acc-icon"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="accordion-inner">
+                                <div class="finding-card">
+                                    <div class="finding-num">CONCLUSIÓN 1</div>
+                                    <div class="finding-title">Acumulación crónica de contaminación</div>
+                                    <div class="finding-text">El tramo presenta un patrón de contaminación acumulativa. Las 5 descargas visibles introducen contaminantes de forma continua desde fuentes industriales, comerciales y domésticas. La concentración de 4 puntos de descarga en Molinos/Tilulún crea una zona de carga contaminante que se intensifica aguas abajo.</div>
+                                </div>
+                                <div class="finding-card">
+                                    <div class="finding-num">CONCLUSIÓN 2</div>
+                                    <div class="finding-title">Parque El Sueño como umbral crítico</div>
+                                    <div class="finding-text">Parque El Sueño representa el punto ambiental y socialmente más degradado del área de estudio, con el puntaje compuesto GIRH más alto (4.54/Crítica). Es la única ubicación donde convergen erosión, descargas activas, quejas comunitarias permanentes, acumulación de residuos y estado crítico de muestreo. Funciona como zona umbral donde los estresores acumulados aguas arriba se manifiestan en degradación ambiental visible y medible.</div>
+                                </div>
+                                <div class="finding-card">
+                                    <div class="finding-num">CONCLUSIÓN 3</div>
+                                    <div class="finding-title">Vacíos de gobernanza institucional</div>
+                                    <div class="finding-text">A pesar de la presencia de 4 actores identificados con alto interés e influencia, los datos revelan un vacío de gobernanza. Las 5 descargas permanecen sin regular, los resultados de laboratorio no han sido integrados a pesar de existir 3 puntos de muestreo, y la comunidad reporta problemas permanentes que ningún actor institucional ha atendido. Los conflictos identificados — barreras de inversión del GAD y fricción autoridad-academia — sugieren que la capacidad institucional es insuficiente frente a la escala de degradación.</div>
+                                </div>
+                                <div class="finding-card">
+                                    <div class="finding-num">CONCLUSIÓN 4</div>
+                                    <div class="finding-title">Nexo residuos-acceso-percepción</div>
+                                    <div class="finding-text">Los datos demuestran una conexión clara: los sectores con acceso deficiente al río (estado Regular, accesibilidad parcial, seguridad media) coinciden con acumulación de residuos y percepción comunitaria negativa. Esto genera un ciclo de retroalimentación negativa — el acceso degradado reduce la stewardship comunitaria, lo que aumenta la acumulación de residuos, lo que degrada más la percepción y reduce la presión para la intervención.</div>
+                                </div>
+                                <div class="finding-card">
+                                    <div class="finding-num">CONCLUSIÓN 5</div>
+                                    <div class="finding-title">La vulnerabilidad supera la capacidad de recuperación</div>
+                                    <div class="finding-text">Los puntajes IVH (vulnerabilidad) superan consistentemente los puntajes IRH (recuperación) en todos los subtramos, indicando que la vulnerabilidad ambiental supera la capacidad institucional y social de recuperación. La brecha más dramática está en Parque El Sueño (IVH 4.7 vs IRH 4.13), donde sin intervención externa significativa, la degradación continuará superando los esfuerzos de recuperación.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RECOMENDACIONES -->
+                    <div class="accordion-section">
+                        <button class="accordion-toggle" onclick="toggleAccordion(this)">
+                            <span><i class="fas fa-tasks"></i> Recomendaciones</span>
+                            <i class="fas fa-chevron-down acc-icon"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="accordion-inner">
+                                <h5>Corto Plazo — Acciones Inmediatas</h5>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge">1</div>
+                                    <div class="rec-text">Gestionar análisis de laboratorio de los 3 puntos de muestreo existentes (PM02, PM03, PM04) — los datos químicos NULL limitan severamente la toma de decisiones basada en evidencia.</div>
+                                </div>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge">2</div>
+                                    <div class="rec-text">Implementar inspección y control urgente de descargas en D07 (Miraflores, Crítica) y todas las descargas del área de Parque El Sueño para detener la contaminación en curso.</div>
+                                </div>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge">3</div>
+                                    <div class="rec-text">Lanzar programa comunitario de limpieza y revegetación en Parque El Sueño, combinando remediación de erosión (ER01), limpieza de residuos (RS01) y mejora de acceso (AC01) en una intervención integral.</div>
+                                </div>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge">4</div>
+                                    <div class="rec-text">Establecer monitoreo permanente propuesto por el actor académico (Colegio), con foco especial en Parque El Sueño donde la comunidad reporta olor permanente.</div>
+                                </div>
+
+                                <h5>Mediano Plazo — Acciones Estructurales</h5>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge med">5</div>
+                                    <div class="rec-text">Realizar auditoría sistemática de las 4 descargas en Molinos/Tilulún (D03-D06), con atención especial a la descarga industrial (D03, Crítica) — este sector es la zona de carga contaminante aguas arriba.</div>
+                                </div>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge med">6</div>
+                                    <div class="rec-text">Regular permisos de descarga a través de EMAPA, abordando el vacío de gobernanza donde todas las descargas permanecen "Por verificar".</div>
+                                </div>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge med">7</div>
+                                    <div class="rec-text">Implementar el plan de zona de intervención ZI01 (Molinos/Tilulún) con levantamientos semitécnicos y monitoreo semestral según lo especificado.</div>
+                                </div>
+
+                                <h5>Estratégico — Gobernanza y Coordinación</h5>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge strat">8</div>
+                                    <div class="rec-text">Resolver conflictos institucionales: abordar la barrera de inversión del GAD mediante presupuestación escalonada y mediar la fricción autoridad-academia para habilitar programas de monitoreo escolar.</div>
+                                </div>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge strat">9</div>
+                                    <div class="rec-text">Crear mecanismo de coordinación multi-actor que operacionalice las propuestas comunitarias (mingas, monitoreo ciudadano) junto con las responsabilidades institucionales (regulación de descargas de EMAPA, gestión ambiental del GAD).</div>
+                                </div>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge strat">10</div>
+                                    <div class="rec-text">Desarrollar marco de monitoreo longitudinal que rastree la brecha IVH-IRH a lo largo de los 4 subtramos, usando los puntajes de priorización como línea base para medir la efectividad de las intervenciones.</div>
+                                </div>
+
+                                <h5>Transversal</h5>
+                                <div class="recommendation-item">
+                                    <div class="rec-badge cross">11</div>
+                                    <div class="rec-text">Priorizar la completación de datos: todo el análisis se ve socavado por resultados de laboratorio NULL y solo 2 reportes comunitarios para un área con 32 features mapeadas. Se debe establecer un programa integral de monitoreo de ciencia ciudadana y calidad de agua antes de futuras decisiones de planificación.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DATOS DEL ESTUDIO -->
+                    <div class="accordion-section">
+                        <button class="accordion-toggle" onclick="toggleAccordion(this)">
+                            <span><i class="fas fa-database"></i> Datos del Estudio</span>
+                            <i class="fas fa-chevron-down acc-icon"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="accordion-inner">
+                                <div class="study-meta">
+                                    <div class="meta-item"><div class="meta-label">Ubicación</div><div class="meta-value">Tungurahua, Ecuador</div></div>
+                                    <div class="meta-item"><div class="meta-label">Tramo</div><div class="meta-value">San Luis de Tilulún a Miraflores</div></div>
+                                    <div class="meta-item"><div class="meta-label">Coordenadas</div><div class="meta-value">1.21°S - 78.60°O</div></div>
+                                    <div class="meta-item"><div class="meta-label">Total features</div><div class="meta-value">32 elementos</div></div>
+                                    <div class="meta-item"><div class="meta-label">Capas GIS</div><div class="meta-value">10 capas</div></div>
+                                    <div class="meta-item"><div class="meta-label">Metodología</div><div class="meta-value">GIRH (IVH + IRH)</div></div>
+                                    <div class="meta-item"><div class="meta-label">Subtramos</div><div class="meta-value">4 (1 Crítica, 3 Alta)</div></div>
+                                    <div class="meta-item"><div class="meta-label">Prioridad general</div><div class="meta-value">75% Alta/Crítica</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- TOAST NOTIFICACION -->
+        <div id="shareToast" class="share-toast">Link copiado al portapapeles</div>
+
+        <!-- LEYENDA FLOTANTE -->
+        <div class="legend-panel" id="legendPanel">
+            <div class="legend-toggle" id="legendToggle">
+                <span><i class="fas fa-palette"></i> Leyenda</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="legend-body" id="legendBody">
+                <div class="legend-item"><div class="legend-color" style="background:#1a41fc"></div><div class="legend-text">Río Ambato (tramo)</div></div>
+                <div class="legend-item"><div class="legend-color" style="background:#ff0024"></div><div class="legend-text">Subtramos — Crítica</div></div>
+                <div class="legend-item"><div class="legend-color" style="background:#ffb000"></div><div class="legend-text">Subtramos — Alta</div></div>
+                <div class="legend-item"><div class="legend-color" style="background:#ff8700"></div><div class="legend-text">Zonas intervención — Alta</div></div>
+                <div class="legend-item"><div class="legend-color" style="background:#fff400"></div><div class="legend-text">Zonas intervención — Media</div></div>
+                <div class="legend-item"><div class="legend-color point" style="background:#ff9800"></div><div class="legend-text">Descargas visibles</div></div>
+                <div class="legend-item"><div class="legend-color point" style="background:#ff7f00"></div><div class="legend-text">Residuos sólidos</div></div>
+                <div class="legend-item"><div class="legend-color point" style="background:#ff1000"></div><div class="legend-text">Puntos de muestreo</div></div>
+                <div class="legend-item"><div class="legend-color point" style="background:#85b66f"></div><div class="legend-text">Accesos al río</div></div>
+                <div class="legend-item"><div class="legend-color point" style="background:#d5b43c"></div><div class="legend-text">Actores hidrosociales</div></div>
+                <div class="legend-item"><div class="legend-color point" style="background:#ff002c"></div><div class="legend-text">Reportes — Negativa</div></div>
+                <div class="legend-item"><div class="legend-color point" style="background:#2eff00"></div><div class="legend-text">Reportes — Positiva</div></div>
+            </div>
+        </div>
+
+        <!-- PANEL DE RESUMEN -->
+        <div id="summaryPanel" class="summary-panel">
+            <div class="summary-header"><i class="fas fa-chart-bar"></i> Resumen del Dashboard</div>
+            <div class="summary-body" id="summaryBody"></div>
+        </div>
+
+        <!-- PANEL DE GRAFICOS -->
+        <div id="chartsPanel" class="charts-panel">
+            <div class="charts-header"><i class="fas fa-chart-pie"></i> Análisis Gráfico</div>
+            <div class="charts-body">
+                <div class="chart-container">
+                    <div class="chart-title">Distribución por Prioridad (Todos los layers)</div>
+                    <canvas id="chartPrioridad"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Elementos por Capa</div>
+                    <canvas id="chartCapas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL DE FILTROS -->
+        <div id="filterPanel" class="filter-panel">
+            <div class="filter-panel-title"><i class="fas fa-filter"></i> Filtros por Prioridad</div>
+
+            <div class="filter-layer-group">
+                <div class="filter-layer-name">Subtramos GIRH</div>
+                <div class="filter-btns">
+                    <button class="filter-btn" data-layer="subtramos" data-value="Crítica" onclick="toggleFilter('subtramos','Crítica')" style="background:#ff0024">Crítica</button>
+                    <button class="filter-btn" data-layer="subtramos" data-value="Alta" onclick="toggleFilter('subtramos','Alta')" style="background:#ffb000">Alta</button>
+                </div>
+            </div>
+
+            <div class="filter-layer-group">
+                <div class="filter-layer-name">Zonas de Intervención</div>
+                <div class="filter-btns">
+                    <button class="filter-btn" data-layer="zonas" data-value="Alta" onclick="toggleFilter('zonas','Alta')" style="background:#ff8700">Alta</button>
+                    <button class="filter-btn" data-layer="zonas" data-value="Media" onclick="toggleFilter('zonas','Media')" style="background:#fff400;color:#333">Media</button>
+                </div>
+            </div>
+
+            <div class="filter-layer-group">
+                <div class="filter-layer-name">Erosión de Ribera</div>
+                <div class="filter-btns">
+                    <button class="filter-btn" data-layer="erosion" data-value="Alta" onclick="toggleFilter('erosion','Alta')" style="background:#ff0024">Alta</button>
+                    <button class="filter-btn" data-layer="erosion" data-value="Media" onclick="toggleFilter('erosion','Media')" style="background:#ffdf00;color:#333">Media</button>
+                </div>
+            </div>
+
+            <div class="filter-layer-group">
+                <div class="filter-layer-name">Puntos de Muestreo</div>
+                <div class="filter-btns">
+                    <button class="filter-btn" data-layer="muestreo" data-value="Alta" onclick="toggleFilter('muestreo','Alta')" style="background:#ff1000">Alta</button>
+                    <button class="filter-btn" data-layer="muestreo" data-value="Media" onclick="toggleFilter('muestreo','Media')" style="background:#fffb00;color:#333">Media</button>
+                    <button class="filter-btn" data-layer="muestreo" data-value="Bja" onclick="toggleFilter('muestreo','Bja')" style="background:#51c930">Bja</button>
+                </div>
+            </div>
+
+            <div class="filter-layer-group">
+                <div class="filter-layer-name">Descargas Visibles</div>
+                <div class="filter-btns">
+                    <button class="filter-btn" data-layer="descargas" data-value="Critica" onclick="toggleFilter('descargas','Critica')" style="background:#ff0005">Crítica</button>
+                    <button class="filter-btn" data-layer="descargas" data-value="Alta" onclick="toggleFilter('descargas','Alta')" style="background:#ff9800">Alta</button>
+                    <button class="filter-btn" data-layer="descargas" data-value="Media" onclick="toggleFilter('descargas','Media')" style="background:#ffe700;color:#333">Media</button>
+                    <button class="filter-btn" data-layer="descargas" data-value="Baja" onclick="toggleFilter('descargas','Baja')" style="background:#00ff15;color:#333">Baja</button>
+                </div>
+            </div>
+
+            <div class="filter-layer-group">
+                <div class="filter-layer-name">Residuos Sólidos</div>
+                <div class="filter-btns">
+                    <button class="filter-btn" data-layer="residuos" data-value="Critica" onclick="toggleFilter('residuos','Critica')" style="background:#ff001a">Crítica</button>
+                    <button class="filter-btn" data-layer="residuos" data-value="Alta" onclick="toggleFilter('residuos','Alta')" style="background:#ff7f00">Alta</button>
+                    <button class="filter-btn" data-layer="residuos" data-value="Media" onclick="toggleFilter('residuos','Media')" style="background:#e1ff00;color:#333">Media</button>
+                </div>
+            </div>
+
+            <div class="filter-layer-group">
+                <div class="filter-layer-name">Reportes Comunitarios</div>
+                <div class="filter-btns">
+                    <button class="filter-btn" data-layer="reportes" data-value="Negativa" onclick="toggleFilter('reportes','Negativa')" style="background:#ff002c">Negativa</button>
+                    <button class="filter-btn" data-layer="reportes" data-value="Positiva" onclick="toggleFilter('reportes','Positiva')" style="background:#2eff00;color:#333">Positiva</button>
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button class="filter-action-btn show-all" onclick="showAllFilters()">Mostrar todo</button>
+                <button class="filter-action-btn clear-all" onclick="clearAllFilters()">Limpiar filtros</button>
+            </div>
+        </div>
+
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="js/leaflet-search.js"></script>
+        <script src="data/tramo_rio_ambato_1.js"></script>
+        <script src="data/rio_ambatosubtramos_girh_priorizacion_2.js"></script>
+        <script src="data/zonas_intervencion_3.js"></script>
+        <script src="data/erosion_riberas_4.js"></script>
+        <script src="data/puntos_muestreo_5.js"></script>
+        <script src="data/descargas_visibles_6.js"></script>
+        <script src="data/residuos_solidos_7.js"></script>
+        <script src="data/accesos_rio_8.js"></script>
+        <script src="data/actores_hidrosociales_9.js"></script>
+        <script src="data/reportes_hidrosociales_10.js"></script>
+        <script>
+        var highlightLayer;
+        function highlightFeature(e) {
+            highlightLayer = e.target;
+
+            if (e.target.feature.geometry.type === 'LineString' || e.target.feature.geometry.type === 'MultiLineString') {
+              highlightLayer.setStyle({
+                color: 'rgba(255, 255, 0, 1.00)',
+              });
+            } else {
+              highlightLayer.setStyle({
+                fillColor: 'rgba(255, 255, 0, 1.00)',
+                fillOpacity: 1
+              });
+            }
+        }
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:20, minZoom:1
+        }).fitBounds([[-1.2707047639943945,-78.66897849515553],[-1.2136969912926758,-78.59741031402844]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        var layer_osm_base = new L.TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            opacity: 0.5,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contribuidores'
+        });
+        layer_osm_base.addTo(map);
+
+        /* ===== RECUADRO ROJO DE ZONA DE ESTUDIO ===== */
+        var studyAreaBounds = [[-1.274598078539687,-78.698239549431],[-1.2181346162389106,-78.59701492926433]];
+        var studyAreaBorder = L.rectangle(studyAreaBounds, {
+            color: '#ff0000',
+            weight: 3,
+            fillColor: 'transparent',
+            fillOpacity: 0,
+            dashArray: '8, 6',
+            interactive: false,
+            pane: 'overlayPane'
+        }).addTo(map);
+        map.createPane('studyGlowPane');
+        map.getPane('studyGlowPane').style.zIndex = 399;
+        map.getPane('studyGlowPane').style.pointerEvents = 'none';
+        var studyGlow = L.rectangle(studyAreaBounds, {
+            color: '#ff3333',
+            weight: 8,
+            fillColor: 'transparent',
+            fillOpacity: 0,
+            interactive: false,
+            pane: 'studyGlowPane',
+            opacity: 0.5
+        }).addTo(map);
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    var img = popup._contentNode.querySelector('td img');
+                    if (img) {
+                        // If already loaded (cache), update immediately
+                        if (img.complete && img.naturalHeight > 0) {
+                            popup.update();
+                        } else {
+                            img.addEventListener('load', function() {
+                                popup.update();
+                            });
+                            img.addEventListener('error', function() {
+                                popup.update();
+                            });
+                        }
+                    }
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var title = new L.Control({'position':'topleft'});
+        title.onAdd = function (map) {
+            this._div = L.DomUtil.create('div', 'info');
+            this.update();
+            return this._div;
+        };
+        title.update = function () {
+            this._div.innerHTML = '<h2>Dashboard GIS Hidrosocial del río Ambato</h2>';
+        };
+        title.addTo(map);
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var measureControl = new L.Control.Measure({
+            position: 'topleft',
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].innerHTML = '';
+        document.getElementsByClassName('leaflet-control-measure-toggle')[0].className += ' fas fa-ruler';
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+            map.setMaxBounds(map.getBounds());
+            map.setMinZoom(map.getZoom());
+        }
+        map.createPane('pane_CambatoSAT_0');
+        map.getPane('pane_CambatoSAT_0').style.zIndex = 400;
+        var img_CambatoSAT_0 = 'data/CambatoSAT_0.jpg';
+        var img_bounds_CambatoSAT_0 = [[-1.274598078539687,-78.698239549431],[-1.2181346162389106,-78.59701492926433]];
+        var layer_CambatoSAT_0 = new L.imageOverlay(img_CambatoSAT_0,
+                                              img_bounds_CambatoSAT_0,
+                                              {pane: 'pane_CambatoSAT_0'});
+        bounds_group.addLayer(layer_CambatoSAT_0);
+        map.addLayer(layer_CambatoSAT_0);
+        function pop_tramo_rio_ambato_1(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">nombre</th>\
+                        <td class="visible-with-data" id="nombre">' + (feature.properties['nombre'] !== null ? autolinker.link(String(feature.properties['nombre']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">tramo</th>\
+                        <td class="visible-with-data" id="tramo">' + (feature.properties['tramo'] !== null ? autolinker.link(String(feature.properties['tramo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">inicio</th>\
+                        <td class="visible-with-data" id="inicio">' + (feature.properties['inicio'] !== null ? autolinker.link(String(feature.properties['inicio']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">fin</th>\
+                        <td class="visible-with-data" id="fin">' + (feature.properties['fin'] !== null ? autolinker.link(String(feature.properties['fin']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">observacion</th>\
+                        <td class="visible-with-data" id="observacion">' + (feature.properties['observacion'] !== null ? autolinker.link(String(feature.properties['observacion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_tramo_rio_ambato_1_0() {
+            return {
+                pane: 'pane_tramo_rio_ambato_1',
+                opacity: 1,
+                color: 'rgba(26,65,252,1.0)',
+                dashArray: '',
+                lineCap: 'round',
+                lineJoin: 'round',
+                weight: 7.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_tramo_rio_ambato_1');
+        map.getPane('pane_tramo_rio_ambato_1').style.zIndex = 401;
+        map.getPane('pane_tramo_rio_ambato_1').style['mix-blend-mode'] = 'normal';
+        var layer_tramo_rio_ambato_1 = new L.geoJson(json_tramo_rio_ambato_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_tramo_rio_ambato_1',
+            layerName: 'layer_tramo_rio_ambato_1',
+            pane: 'pane_tramo_rio_ambato_1',
+            onEachFeature: pop_tramo_rio_ambato_1,
+            style: style_tramo_rio_ambato_1_0,
+        });
+        bounds_group.addLayer(layer_tramo_rio_ambato_1);
+        map.addLayer(layer_tramo_rio_ambato_1);
+        function pop_rio_ambatosubtramos_girh_priorizacion_2(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Código de subtramo</th>\
+                        <td class="visible-with-data" id="id_sub">' + (feature.properties['id_sub'] !== null ? autolinker.link(String(feature.properties['id_sub']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">nombre_sub</th>\
+                        <td class="visible-with-data" id="nombre_sub">' + (feature.properties['nombre_sub'] !== null ? autolinker.link(String(feature.properties['nombre_sub']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Índice de Vulnerabilidad Hidrosocial</th>\
+                        <td class="visible-with-data" id="m_IVH">' + (feature.properties['m_IVH'] !== null ? autolinker.link(String(feature.properties['m_IVH']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Prioridad IVH</th>\
+                        <td class="visible-with-data" id="m_prioridad_IVH">' + (feature.properties['m_prioridad_IVH'] !== null ? autolinker.link(String(feature.properties['m_prioridad_IVH']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Índice de Recuperación Hidrosocial</th>\
+                        <td class="visible-with-data" id="m_IRH">' + (feature.properties['m_IRH'] !== null ? autolinker.link(String(feature.properties['m_IRH']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Prioridad IRH</th>\
+                        <td class="visible-with-data" id="m_prioridad_IRH">' + (feature.properties['m_prioridad_IRH'] !== null ? autolinker.link(String(feature.properties['m_prioridad_IRH']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Puntaje de priorización</th>\
+                        <td class="visible-with-data" id="m_p_priorizacion">' + (feature.properties['m_p_priorizacion'] !== null ? autolinker.link(String(feature.properties['m_p_priorizacion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Prioridad final</th>\
+                        <td class="visible-with-data" id="m_prioridad_final">' + (feature.properties['m_prioridad_final'] !== null ? autolinker.link(String(feature.properties['m_prioridad_final']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Tipo de intervención</th>\
+                        <td class="visible-with-data" id="m_tipo_intervencion">' + (feature.properties['m_tipo_intervencion'] !== null ? autolinker.link(String(feature.properties['m_tipo_intervencion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Medida principal</th>\
+                        <td class="visible-with-data" id="m_medida_principal">' + (feature.properties['m_medida_principal'] !== null ? autolinker.link(String(feature.properties['m_medida_principal']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Plazo</th>\
+                        <td class="visible-with-data" id="m_plazo">' + (feature.properties['m_plazo'] !== null ? autolinker.link(String(feature.properties['m_plazo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Responsable sugerido</th>\
+                        <td class="visible-with-data" id="m_responsable_sugerido">' + (feature.properties['m_responsable_sugerido'] !== null ? autolinker.link(String(feature.properties['m_responsable_sugerido']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Orden de intervención</th>\
+                        <td class="visible-with-data" id="orden_int">' + (feature.properties['orden_int'] !== null ? autolinker.link(String(feature.properties['orden_int']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_rio_ambatosubtramos_girh_priorizacion_2_0(feature) {
+            switch(String(feature.properties['m_prioridad_final'])) {
+                case 'Alta':
+                    return {
+                pane: 'pane_rio_ambatosubtramos_girh_priorizacion_2',
+                opacity: 1,
+                color: 'rgba(255,176,0,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 6.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'Crítica':
+                    return {
+                pane: 'pane_rio_ambatosubtramos_girh_priorizacion_2',
+                opacity: 1,
+                color: 'rgba(255,0,36,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 6.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_rio_ambatosubtramos_girh_priorizacion_2',
+                opacity: 1,
+                color: 'rgba(255,223,0,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 6.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_rio_ambatosubtramos_girh_priorizacion_2');
+        map.getPane('pane_rio_ambatosubtramos_girh_priorizacion_2').style.zIndex = 402;
+        map.getPane('pane_rio_ambatosubtramos_girh_priorizacion_2').style['mix-blend-mode'] = 'normal';
+        var layer_rio_ambatosubtramos_girh_priorizacion_2 = new L.geoJson(json_rio_ambatosubtramos_girh_priorizacion_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_rio_ambatosubtramos_girh_priorizacion_2',
+            layerName: 'layer_rio_ambatosubtramos_girh_priorizacion_2',
+            pane: 'pane_rio_ambatosubtramos_girh_priorizacion_2',
+            onEachFeature: pop_rio_ambatosubtramos_girh_priorizacion_2,
+            style: style_rio_ambatosubtramos_girh_priorizacion_2_0,
+        });
+        bounds_group.addLayer(layer_rio_ambatosubtramos_girh_priorizacion_2);
+        map.addLayer(layer_rio_ambatosubtramos_girh_priorizacion_2);
+        function pop_zonas_intervencion_3(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    layer_zonas_intervencion_3.resetStyle(e.target);
+                },
+                mouseover: function(e) {
+                    e.target.setStyle({
+                        fillOpacity: 0.7,
+                        opacity: 1,
+                        weight: 2
+                    });
+                },
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">id_zona</th>\
+                        <td class="visible-with-data" id="id_zona">' + (feature.properties['id_zona'] !== null ? autolinker.link(String(feature.properties['id_zona']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">sector</th>\
+                        <td class="visible-with-data" id="sector">' + (feature.properties['sector'] !== null ? autolinker.link(String(feature.properties['sector']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">problema</th>\
+                        <td class="visible-with-data" id="problema">' + (feature.properties['problema'] !== null ? autolinker.link(String(feature.properties['problema']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">intervencion</th>\
+                        <td class="visible-with-data" id="intervencion">' + (feature.properties['intervencion'] !== null ? autolinker.link(String(feature.properties['intervencion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">prioridad</th>\
+                        <td class="visible-with-data" id="prioridad">' + (feature.properties['prioridad'] !== null ? autolinker.link(String(feature.properties['prioridad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">plazo</th>\
+                        <td class="visible-with-data" id="plazo">' + (feature.properties['plazo'] !== null ? autolinker.link(String(feature.properties['plazo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">responsable</th>\
+                        <td class="visible-with-data" id="responsable">' + (feature.properties['responsable'] !== null ? autolinker.link(String(feature.properties['responsable']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">costo_ref</th>\
+                        <td class="visible-with-data" id="costo_ref">' + (feature.properties['costo_ref'] !== null ? autolinker.link(String(feature.properties['costo_ref']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">indicador</th>\
+                        <td class="visible-with-data" id="indicador">' + (feature.properties['indicador'] !== null ? autolinker.link(String(feature.properties['indicador']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">accion</th>\
+                        <td class="visible-with-data" id="accion">' + (feature.properties['accion'] !== null ? autolinker.link(String(feature.properties['accion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">observacion</th>\
+                        <td class="visible-with-data" id="observacion">' + (feature.properties['observacion'] !== null ? autolinker.link(String(feature.properties['observacion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_zonas_intervencion_3_0(feature) {
+            switch(String(feature.properties['prioridad'])) {
+                case 'Alta':
+                    return {
+                pane: 'pane_zonas_intervencion_3',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.309)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,135,0,0.309)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_zonas_intervencion_3',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.309)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(74,255,7,0.309)',
+                interactive: true,
+            }
+                    break;
+                case 'Media':
+                    return {
+                pane: 'pane_zonas_intervencion_3',
+                opacity: 1,
+                color: 'rgba(35,35,35,0.309)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,244,0,0.309)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_zonas_intervencion_3');
+        map.getPane('pane_zonas_intervencion_3').style.zIndex = 403;
+        map.getPane('pane_zonas_intervencion_3').style['mix-blend-mode'] = 'normal';
+        var layer_zonas_intervencion_3 = new L.geoJson(json_zonas_intervencion_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_zonas_intervencion_3',
+            layerName: 'layer_zonas_intervencion_3',
+            pane: 'pane_zonas_intervencion_3',
+            onEachFeature: pop_zonas_intervencion_3,
+            style: style_zonas_intervencion_3_0,
+        });
+        bounds_group.addLayer(layer_zonas_intervencion_3);
+        map.addLayer(layer_zonas_intervencion_3);
+        function pop_erosion_riberas_4(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">id_erosion</th>\
+                        <td class="visible-with-data" id="id_erosion">' + (feature.properties['id_erosion'] !== null ? autolinker.link(String(feature.properties['id_erosion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">sector</th>\
+                        <td class="visible-with-data" id="sector">' + (feature.properties['sector'] !== null ? autolinker.link(String(feature.properties['sector']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">margen</th>\
+                        <td class="visible-with-data" id="margen">' + (feature.properties['margen'] !== null ? autolinker.link(String(feature.properties['margen']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">severidad</th>\
+                        <td class="visible-with-data" id="severidad">' + (feature.properties['severidad'] !== null ? autolinker.link(String(feature.properties['severidad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">vegetacion</th>\
+                        <td class="visible-with-data" id="vegetacion">' + (feature.properties['vegetacion'] !== null ? autolinker.link(String(feature.properties['vegetacion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">causa_prob</th>\
+                        <td class="visible-with-data" id="causa_prob">' + (feature.properties['causa_prob'] !== null ? autolinker.link(String(feature.properties['causa_prob']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">prioridad</th>\
+                        <td class="visible-with-data" id="prioridad">' + (feature.properties['prioridad'] !== null ? autolinker.link(String(feature.properties['prioridad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">accion</th>\
+                        <td class="visible-with-data" id="accion">' + (feature.properties['accion'] !== null ? autolinker.link(String(feature.properties['accion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">foto</th>\
+                        <td class="visible-with-data" id="foto">' + (feature.properties['foto'] !== null ? '<img src="images/' + String(feature.properties['foto']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onerror="this.onerror=null;this.src=\'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22200%22><rect fill=%22%23f5f5f5%22 width=%22320%22 height=%22200%22 rx=%226%22/><text x=%22160%22 y=%22100%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2213%22>Imagen no disponible</text></svg>\'">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">observacion</th>\
+                        <td class="visible-with-data" id="observacion">' + (feature.properties['observacion'] !== null ? autolinker.link(String(feature.properties['observacion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_erosion_riberas_4_0(feature) {
+            switch(String(feature.properties['severidad'])) {
+                case 'Alta':
+                    return {
+                pane: 'pane_erosion_riberas_4',
+                opacity: 1,
+                color: 'rgba(255,0,36,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 5.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                case 'Media':
+                    return {
+                pane: 'pane_erosion_riberas_4',
+                opacity: 1,
+                color: 'rgba(255,223,0,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 5.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_erosion_riberas_4',
+                opacity: 1,
+                color: 'rgba(2,255,0,1.0)',
+                dashArray: '',
+                lineCap: 'square',
+                lineJoin: 'bevel',
+                weight: 5.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_erosion_riberas_4');
+        map.getPane('pane_erosion_riberas_4').style.zIndex = 404;
+        map.getPane('pane_erosion_riberas_4').style['mix-blend-mode'] = 'normal';
+        var layer_erosion_riberas_4 = new L.geoJson(json_erosion_riberas_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_erosion_riberas_4',
+            layerName: 'layer_erosion_riberas_4',
+            pane: 'pane_erosion_riberas_4',
+            onEachFeature: pop_erosion_riberas_4,
+            style: style_erosion_riberas_4_0,
+        });
+        bounds_group.addLayer(layer_erosion_riberas_4);
+        map.addLayer(layer_erosion_riberas_4);
+        function pop_puntos_muestreo_5(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">id_punto</th>\
+                        <td class="visible-with-data" id="id_punto">' + (feature.properties['id_punto'] !== null ? autolinker.link(String(feature.properties['id_punto']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">sector</th>\
+                        <td class="visible-with-data" id="sector">' + (feature.properties['sector'] !== null ? autolinker.link(String(feature.properties['sector']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">fecha</th>\
+                        <td class="visible-with-data" id="fecha">' + (feature.properties['fecha'] !== null ? autolinker.link(String(feature.properties['fecha']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">residuos</th>\
+                        <td class="visible-with-data" id="residuos">' + (feature.properties['residuos'] !== null ? autolinker.link(String(feature.properties['residuos']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">descarga</th>\
+                        <td class="visible-with-data" id="descarga">' + (feature.properties['descarga'] !== null ? autolinker.link(String(feature.properties['descarga']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">estado</th>\
+                        <td class="visible-with-data" id="estado">' + (feature.properties['estado'] !== null ? autolinker.link(String(feature.properties['estado']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">prioridad</th>\
+                        <td class="visible-with-data" id="prioridad">' + (feature.properties['prioridad'] !== null ? autolinker.link(String(feature.properties['prioridad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">accion</th>\
+                        <td class="visible-with-data" id="accion">' + (feature.properties['accion'] !== null ? autolinker.link(String(feature.properties['accion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">observacion</th>\
+                        <td class="visible-with-data" id="observacion">' + (feature.properties['observacion'] !== null ? autolinker.link(String(feature.properties['observacion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_puntos_muestreo_5_0(feature) {
+            switch(String(feature.properties['prioridad'])) {
+                case 'Alta':
+                    return {
+                pane: 'pane_puntos_muestreo_5',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,16,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Bja':
+                    return {
+                pane: 'pane_puntos_muestreo_5',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(81,201,48,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Media':
+                    return {
+                pane: 'pane_puntos_muestreo_5',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,251,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_puntos_muestreo_5',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(205,135,117,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_puntos_muestreo_5');
+        map.getPane('pane_puntos_muestreo_5').style.zIndex = 405;
+        map.getPane('pane_puntos_muestreo_5').style['mix-blend-mode'] = 'normal';
+        var layer_puntos_muestreo_5 = new L.geoJson(json_puntos_muestreo_5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_puntos_muestreo_5',
+            layerName: 'layer_puntos_muestreo_5',
+            pane: 'pane_puntos_muestreo_5',
+            onEachFeature: pop_puntos_muestreo_5,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_puntos_muestreo_5_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_puntos_muestreo_5);
+        map.addLayer(layer_puntos_muestreo_5);
+        function pop_descargas_visibles_6(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">id_desc</th>\
+                        <td class="visible-with-data" id="id_desc">' + (feature.properties['id_desc'] !== null ? autolinker.link(String(feature.properties['id_desc']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">sector</th>\
+                        <td class="visible-with-data" id="sector">' + (feature.properties['sector'] !== null ? autolinker.link(String(feature.properties['sector']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">tipo_desc</th>\
+                        <td class="visible-with-data" id="tipo_desc">' + (feature.properties['tipo_desc'] !== null ? autolinker.link(String(feature.properties['tipo_desc']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">flujo</th>\
+                        <td class="visible-with-data" id="flujo">' + (feature.properties['flujo'] !== null ? autolinker.link(String(feature.properties['flujo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">olor</th>\
+                        <td class="visible-with-data" id="olor">' + (feature.properties['olor'] !== null ? autolinker.link(String(feature.properties['olor']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">color_agua</th>\
+                        <td class="visible-with-data" id="color_agua">' + (feature.properties['color_agua'] !== null ? autolinker.link(String(feature.properties['color_agua']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">espuma</th>\
+                        <td class="visible-with-data" id="espuma">' + (feature.properties['espuma'] !== null ? autolinker.link(String(feature.properties['espuma']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">prioridad</th>\
+                        <td class="visible-with-data" id="prioridad">' + (feature.properties['prioridad'] !== null ? autolinker.link(String(feature.properties['prioridad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">accion</th>\
+                        <td class="visible-with-data" id="accion">' + (feature.properties['accion'] !== null ? autolinker.link(String(feature.properties['accion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">observacion</th>\
+                        <td class="visible-with-data" id="observacion">' + (feature.properties['observacion'] !== null ? autolinker.link(String(feature.properties['observacion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_descargas_visibles_6_0(feature) {
+            switch(String(feature.properties['prioridad'])) {
+                case 'Alta':
+                    return {
+                pane: 'pane_descargas_visibles_6',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,152,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Baja':
+                    return {
+                pane: 'pane_descargas_visibles_6',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(0,255,21,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Critica':
+                    return {
+                pane: 'pane_descargas_visibles_6',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,0,5,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Media':
+                    return {
+                pane: 'pane_descargas_visibles_6',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,231,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_descargas_visibles_6',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(66,207,212,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_descargas_visibles_6');
+        map.getPane('pane_descargas_visibles_6').style.zIndex = 406;
+        map.getPane('pane_descargas_visibles_6').style['mix-blend-mode'] = 'normal';
+        var layer_descargas_visibles_6 = new L.geoJson(json_descargas_visibles_6, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_descargas_visibles_6',
+            layerName: 'layer_descargas_visibles_6',
+            pane: 'pane_descargas_visibles_6',
+            onEachFeature: pop_descargas_visibles_6,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_descargas_visibles_6_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_descargas_visibles_6);
+        map.addLayer(layer_descargas_visibles_6);
+        function pop_residuos_solidos_7(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">id_res</th>\
+                        <td class="visible-with-data" id="id_res">' + (feature.properties['id_res'] !== null ? autolinker.link(String(feature.properties['id_res']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">sector</th>\
+                        <td class="visible-with-data" id="sector">' + (feature.properties['sector'] !== null ? autolinker.link(String(feature.properties['sector']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">tipo_res</th>\
+                        <td class="visible-with-data" id="tipo_res">' + (feature.properties['tipo_res'] !== null ? autolinker.link(String(feature.properties['tipo_res']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">cantidad</th>\
+                        <td class="visible-with-data" id="cantidad">' + (feature.properties['cantidad'] !== null ? autolinker.link(String(feature.properties['cantidad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">origen</th>\
+                        <td class="visible-with-data" id="origen">' + (feature.properties['origen'] !== null ? autolinker.link(String(feature.properties['origen']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">accesible</th>\
+                        <td class="visible-with-data" id="accesible">' + (feature.properties['accesible'] !== null ? autolinker.link(String(feature.properties['accesible']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">riesgo</th>\
+                        <td class="visible-with-data" id="riesgo">' + (feature.properties['riesgo'] !== null ? autolinker.link(String(feature.properties['riesgo']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">prioridad</th>\
+                        <td class="visible-with-data" id="prioridad">' + (feature.properties['prioridad'] !== null ? autolinker.link(String(feature.properties['prioridad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">accion</th>\
+                        <td class="visible-with-data" id="accion">' + (feature.properties['accion'] !== null ? autolinker.link(String(feature.properties['accion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">foto</th>\
+                        <td class="visible-with-data" id="foto">' + (feature.properties['foto'] !== null ? '<img src="images/' + String(feature.properties['foto']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onerror="this.onerror=null;this.src=\'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22200%22><rect fill=%22%23f5f5f5%22 width=%22320%22 height=%22200%22 rx=%226%22/><text x=%22160%22 y=%22100%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2213%22>Imagen no disponible</text></svg>\'">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">observacion</th>\
+                        <td class="visible-with-data" id="observacion">' + (feature.properties['observacion'] !== null ? autolinker.link(String(feature.properties['observacion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_residuos_solidos_7_0(feature) {
+            switch(String(feature.properties['prioridad'])) {
+                case 'Alta':
+                    return {
+                pane: 'pane_residuos_solidos_7',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,127,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Critica':
+                    return {
+                pane: 'pane_residuos_solidos_7',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,0,26,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Media':
+                    return {
+                pane: 'pane_residuos_solidos_7',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(225,255,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_residuos_solidos_7',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(36,255,0,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_residuos_solidos_7');
+        map.getPane('pane_residuos_solidos_7').style.zIndex = 407;
+        map.getPane('pane_residuos_solidos_7').style['mix-blend-mode'] = 'normal';
+        var layer_residuos_solidos_7 = new L.geoJson(json_residuos_solidos_7, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_residuos_solidos_7',
+            layerName: 'layer_residuos_solidos_7',
+            pane: 'pane_residuos_solidos_7',
+            onEachFeature: pop_residuos_solidos_7,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_residuos_solidos_7_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_residuos_solidos_7);
+        map.addLayer(layer_residuos_solidos_7);
+        function pop_accesos_rio_8(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">id_acceso</th>\
+                        <td class="visible-with-data" id="id_acceso">' + (feature.properties['id_acceso'] !== null ? autolinker.link(String(feature.properties['id_acceso']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">sector</th>\
+                        <td class="visible-with-data" id="sector">' + (feature.properties['sector'] !== null ? autolinker.link(String(feature.properties['sector']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">tipo_acceso</th>\
+                        <td class="visible-with-data" id="tipo_acceso">' + (feature.properties['tipo_acceso'] !== null ? autolinker.link(String(feature.properties['tipo_acceso']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">estado</th>\
+                        <td class="visible-with-data" id="estado">' + (feature.properties['estado'] !== null ? autolinker.link(String(feature.properties['estado']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">seguridad</th>\
+                        <td class="visible-with-data" id="seguridad">' + (feature.properties['seguridad'] !== null ? autolinker.link(String(feature.properties['seguridad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">accesibilidad</th>\
+                        <td class="visible-with-data" id="accesibilidad">' + (feature.properties['accesibilidad'] !== null ? autolinker.link(String(feature.properties['accesibilidad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">prioridad</th>\
+                        <td class="visible-with-data" id="prioridad">' + (feature.properties['prioridad'] !== null ? autolinker.link(String(feature.properties['prioridad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">accion</th>\
+                        <td class="visible-with-data" id="accion">' + (feature.properties['accion'] !== null ? autolinker.link(String(feature.properties['accion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_accesos_rio_8_0() {
+            return {
+                pane: 'pane_accesos_rio_8',
+                radius: 4.399999999999999,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(133,182,111,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_accesos_rio_8');
+        map.getPane('pane_accesos_rio_8').style.zIndex = 408;
+        map.getPane('pane_accesos_rio_8').style['mix-blend-mode'] = 'normal';
+        var layer_accesos_rio_8 = new L.geoJson(json_accesos_rio_8, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_accesos_rio_8',
+            layerName: 'layer_accesos_rio_8',
+            pane: 'pane_accesos_rio_8',
+            onEachFeature: pop_accesos_rio_8,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_accesos_rio_8_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_accesos_rio_8);
+        map.addLayer(layer_accesos_rio_8);
+        function pop_actores_hidrosociales_9(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">id_actor</th>\
+                        <td class="visible-with-data" id="id_actor">' + (feature.properties['id_actor'] !== null ? autolinker.link(String(feature.properties['id_actor']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">actor</th>\
+                        <td class="visible-with-data" id="actor">' + (feature.properties['actor'] !== null ? autolinker.link(String(feature.properties['actor']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">tipo_actor</th>\
+                        <td class="visible-with-data" id="tipo_actor">' + (feature.properties['tipo_actor'] !== null ? autolinker.link(String(feature.properties['tipo_actor']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">rol</th>\
+                        <td class="visible-with-data" id="rol">' + (feature.properties['rol'] !== null ? autolinker.link(String(feature.properties['rol']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">influencia</th>\
+                        <td class="visible-with-data" id="influencia">' + (feature.properties['influencia'] !== null ? autolinker.link(String(feature.properties['influencia']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">interes</th>\
+                        <td class="visible-with-data" id="interes">' + (feature.properties['interes'] !== null ? autolinker.link(String(feature.properties['interes']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">conflicto</th>\
+                        <td class="visible-with-data" id="conflicto">' + (feature.properties['conflicto'] !== null ? autolinker.link(String(feature.properties['conflicto']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">propuesta</th>\
+                        <td class="visible-with-data" id="propuesta">' + (feature.properties['propuesta'] !== null ? autolinker.link(String(feature.properties['propuesta']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">observaciom</th>\
+                        <td class="visible-with-data" id="observaciom">' + (feature.properties['observaciom'] !== null ? autolinker.link(String(feature.properties['observaciom']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_actores_hidrosociales_9_0() {
+            return {
+                pane: 'pane_actores_hidrosociales_9',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(213,180,60,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_actores_hidrosociales_9');
+        map.getPane('pane_actores_hidrosociales_9').style.zIndex = 409;
+        map.getPane('pane_actores_hidrosociales_9').style['mix-blend-mode'] = 'normal';
+        var layer_actores_hidrosociales_9 = new L.geoJson(json_actores_hidrosociales_9, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_actores_hidrosociales_9',
+            layerName: 'layer_actores_hidrosociales_9',
+            pane: 'pane_actores_hidrosociales_9',
+            onEachFeature: pop_actores_hidrosociales_9,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_actores_hidrosociales_9_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_actores_hidrosociales_9);
+        map.addLayer(layer_actores_hidrosociales_9);
+        function pop_reportes_hidrosociales_10(feature, layer) {
+            layer.on({
+                mouseout: function(e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature,
+            });
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">id_reporte</th>\
+                        <td class="visible-with-data" id="id_reporte">' + (feature.properties['id_reporte'] !== null ? autolinker.link(String(feature.properties['id_reporte']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">sector</th>\
+                        <td class="visible-with-data" id="sector">' + (feature.properties['sector'] !== null ? autolinker.link(String(feature.properties['sector']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">tipo_reporte</th>\
+                        <td class="visible-with-data" id="tipo_reporte">' + (feature.properties['tipo_reporte'] !== null ? autolinker.link(String(feature.properties['tipo_reporte']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">percepcion</th>\
+                        <td class="visible-with-data" id="percepcion">' + (feature.properties['percepcion'] !== null ? autolinker.link(String(feature.properties['percepcion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">frecuencia</th>\
+                        <td class="visible-with-data" id="frecuencia">' + (feature.properties['frecuencia'] !== null ? autolinker.link(String(feature.properties['frecuencia']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">actor</th>\
+                        <td class="visible-with-data" id="actor">' + (feature.properties['actor'] !== null ? autolinker.link(String(feature.properties['actor']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">prioridad</th>\
+                        <td class="visible-with-data" id="prioridad">' + (feature.properties['prioridad'] !== null ? autolinker.link(String(feature.properties['prioridad']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">propuesta</th>\
+                        <td class="visible-with-data" id="propuesta">' + (feature.properties['propuesta'] !== null ? autolinker.link(String(feature.properties['propuesta']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">foto</th>\
+                        <td class="visible-with-data" id="foto">' + (feature.properties['foto'] !== null ? '<img src="images/' + String(feature.properties['foto']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onerror="this.onerror=null;this.src=\'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22200%22><rect fill=%22%23f5f5f5%22 width=%22320%22 height=%22200%22 rx=%226%22/><text x=%22160%22 y=%22100%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2213%22>Imagen no disponible</text></svg>\'">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">observacion</th>\
+                        <td class="visible-with-data" id="observacion">' + (feature.properties['observacion'] !== null ? autolinker.link(String(feature.properties['observacion']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_reportes_hidrosociales_10_0(feature) {
+            switch(String(feature.properties['percepcion'])) {
+                case 'Negativa':
+                    return {
+                pane: 'pane_reportes_hidrosociales_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,0,44,1.0)',
+                interactive: true,
+            }
+                    break;
+                case 'Positiva':
+                    return {
+                pane: 'pane_reportes_hidrosociales_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(46,255,0,1.0)',
+                interactive: true,
+            }
+                    break;
+                default:
+                    return {
+                pane: 'pane_reportes_hidrosociales_10',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(219,255,23,1.0)',
+                interactive: true,
+            }
+                    break;
+            }
+        }
+        map.createPane('pane_reportes_hidrosociales_10');
+        map.getPane('pane_reportes_hidrosociales_10').style.zIndex = 410;
+        map.getPane('pane_reportes_hidrosociales_10').style['mix-blend-mode'] = 'normal';
+        var layer_reportes_hidrosociales_10 = new L.geoJson(json_reportes_hidrosociales_10, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_reportes_hidrosociales_10',
+            layerName: 'layer_reportes_hidrosociales_10',
+            pane: 'pane_reportes_hidrosociales_10',
+            onEachFeature: pop_reportes_hidrosociales_10,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_reportes_hidrosociales_10_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_reportes_hidrosociales_10);
+        map.addLayer(layer_reportes_hidrosociales_10);
+        var baseTree = [
+            {label: 'OpenStreetMap', layer: layer_osm_base},
+        ];
+        var overlaysTree = [
+        {label: '<b>Dashboard_GIS_Rio_Ambato</b>',  selectAllCheckbox: true, children: [
+            {label: 'reportes_hidrosociales<br /><table><tr><td style="text-align: center;"><img src="legend/reportes_hidrosociales_10_Negativa0.png" /></td><td>Negativa</td></tr><tr><td style="text-align: center;"><img src="legend/reportes_hidrosociales_10_Positiva1.png" /></td><td>Positiva</td></tr><tr><td style="text-align: center;"><img src="legend/reportes_hidrosociales_10_2.png" /></td><td></td></tr></table>', layer: layer_reportes_hidrosociales_10},
+            {label: '<img src="legend/actores_hidrosociales_9.png" /> actores_hidrosociales', layer: layer_actores_hidrosociales_9},
+            {label: '<img src="legend/accesos_rio_8.png" /> accesos_rio', layer: layer_accesos_rio_8},
+            {label: 'residuos_solidos<br /><table><tr><td style="text-align: center;"><img src="legend/residuos_solidos_7_Alta0.png" /></td><td>Alta</td></tr><tr><td style="text-align: center;"><img src="legend/residuos_solidos_7_Critica1.png" /></td><td>Critica</td></tr><tr><td style="text-align: center;"><img src="legend/residuos_solidos_7_Media2.png" /></td><td>Media</td></tr><tr><td style="text-align: center;"><img src="legend/residuos_solidos_7_3.png" /></td><td></td></tr></table>', layer: layer_residuos_solidos_7},
+            {label: 'descargas_visibles<br /><table><tr><td style="text-align: center;"><img src="legend/descargas_visibles_6_Alta0.png" /></td><td>Alta</td></tr><tr><td style="text-align: center;"><img src="legend/descargas_visibles_6_Baja1.png" /></td><td>Baja</td></tr><tr><td style="text-align: center;"><img src="legend/descargas_visibles_6_Critica2.png" /></td><td>Critica</td></tr><tr><td style="text-align: center;"><img src="legend/descargas_visibles_6_Media3.png" /></td><td>Media</td></tr><tr><td style="text-align: center;"><img src="legend/descargas_visibles_6_4.png" /></td><td></td></tr></table>', layer: layer_descargas_visibles_6},
+            {label: 'puntos_muestreo<br /><table><tr><td style="text-align: center;"><img src="legend/puntos_muestreo_5_Alta0.png" /></td><td>Alta</td></tr><tr><td style="text-align: center;"><img src="legend/puntos_muestreo_5_Bja1.png" /></td><td>Bja</td></tr><tr><td style="text-align: center;"><img src="legend/puntos_muestreo_5_Media2.png" /></td><td>Media</td></tr><tr><td style="text-align: center;"><img src="legend/puntos_muestreo_5_3.png" /></td><td></td></tr></table>', layer: layer_puntos_muestreo_5},
+            {label: 'erosion_riberas<br /><table><tr><td style="text-align: center;"><img src="legend/erosion_riberas_4_Alta0.png" /></td><td>Alta</td></tr><tr><td style="text-align: center;"><img src="legend/erosion_riberas_4_Media1.png" /></td><td>Media</td></tr><tr><td style="text-align: center;"><img src="legend/erosion_riberas_4_2.png" /></td><td></td></tr></table>', layer: layer_erosion_riberas_4},
+            {label: 'zonas_intervencion<br /><table><tr><td style="text-align: center;"><img src="legend/zonas_intervencion_3_Alta0.png" /></td><td>Alta</td></tr><tr><td style="text-align: center;"><img src="legend/zonas_intervencion_3_1.png" /></td><td></td></tr><tr><td style="text-align: center;"><img src="legend/zonas_intervencion_3_Media2.png" /></td><td>Media</td></tr></table>', layer: layer_zonas_intervencion_3},
+            {label: 'rio_ambato — subtramos_girh_priorizacion<br /><table><tr><td style="text-align: center;"><img src="legend/rio_ambatosubtramos_girh_priorizacion_2_Alta0.png" /></td><td>Alta</td></tr><tr><td style="text-align: center;"><img src="legend/rio_ambatosubtramos_girh_priorizacion_2_Crítica1.png" /></td><td>Crítica</td></tr><tr><td style="text-align: center;"><img src="legend/rio_ambatosubtramos_girh_priorizacion_2_2.png" /></td><td></td></tr></table>', layer: layer_rio_ambatosubtramos_girh_priorizacion_2},
+            {label: '<img src="legend/tramo_rio_ambato_1.png" /> tramo_rio_ambato', layer: layer_tramo_rio_ambato_1},
+            {label: "CambatoSAT", layer: layer_CambatoSAT_0},]},]
+        var lay = L.control.layers.tree(baseTree, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: true,
+        });
+        lay.addTo(map);
+        setBounds();
+        var i = 0;
+        layer_rio_ambatosubtramos_girh_priorizacion_2.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((exp_label_rio_ambatosubtramos_girh_priorizacion_2_eval_expression(context) !== null?String('<div style="color: #ff00df; font-size: 12pt; font-weight: bold; font-family: \'Open Sans\', sans-serif;">' + exp_label_rio_ambatosubtramos_girh_priorizacion_2_eval_expression(context)) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_rio_ambatosubtramos_girh_priorizacion_2'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        map.addControl(new L.Control.Search({
+            layer: layer_rio_ambatosubtramos_girh_priorizacion_2,
+            initial: false,
+            hideMarkerOnCollapse: true,
+            propertyName: 'nombre_sub'}));
+        if (typeof url === 'undefined') {
+            document.getElementsByClassName('search-button')[0].className += ' fa fa-binoculars';
+        } else {
+            document.getElementsByClassName('search-button')[1].className += ' fa fa-binoculars';
+        }
+        L.ImageOverlay.include({
+            getBounds: function () {
+                return this._bounds;
+            }
+        });
+        resetLabels([layer_rio_ambatosubtramos_girh_priorizacion_2,layer_erosion_riberas_4,layer_puntos_muestreo_5,layer_descargas_visibles_6,layer_residuos_solidos_7,layer_accesos_rio_8,layer_actores_hidrosociales_9,layer_reportes_hidrosociales_10]);
+        map.on("zoomend", function(){
+            resetLabels([layer_rio_ambatosubtramos_girh_priorizacion_2,layer_erosion_riberas_4,layer_puntos_muestreo_5,layer_descargas_visibles_6,layer_residuos_solidos_7,layer_accesos_rio_8,layer_actores_hidrosociales_9,layer_reportes_hidrosociales_10]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_rio_ambatosubtramos_girh_priorizacion_2,layer_erosion_riberas_4,layer_puntos_muestreo_5,layer_descargas_visibles_6,layer_residuos_solidos_7,layer_accesos_rio_8,layer_actores_hidrosociales_9,layer_reportes_hidrosociales_10]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_rio_ambatosubtramos_girh_priorizacion_2,layer_erosion_riberas_4,layer_puntos_muestreo_5,layer_descargas_visibles_6,layer_residuos_solidos_7,layer_accesos_rio_8,layer_actores_hidrosociales_9,layer_reportes_hidrosociales_10]);
+        });
+
+        /* ===== CONTROL "ACERCA DE" ===== */
+        var infoPanelBtn = L.Control.extend({
+            options: { position: 'topleft' },
+            onAdd: function(map) {
+                var btn = L.DomUtil.create('button', 'info-panel-btn');
+                btn.innerHTML = '<i class="fas fa-info-circle"></i>';
+                btn.title = 'Acerca de este mapa';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.addEventListener('click', function() {
+                    document.getElementById('infoModal').classList.add('active');
+                });
+                return btn;
+            }
+        });
+        new infoPanelBtn().addTo(map);
+
+        /* ===== BOTON VISTA INICIAL ===== */
+        var initialBounds = [[-1.2707047639943945,-78.66897849515553],[-1.2136969912926758,-78.59741031402844]];
+        var homeBtn = L.Control.extend({
+            options: { position: 'topleft' },
+            onAdd: function(map) {
+                var btn = L.DomUtil.create('button', 'home-btn');
+                btn.innerHTML = '<i class="fas fa-home"></i>';
+                btn.title = 'Vista inicial';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.addEventListener('click', function() {
+                    map.fitBounds(initialBounds, {animate: true, duration: 1});
+                });
+                return btn;
+            }
+        });
+        new homeBtn().addTo(map);
+
+        /* ===== PANEL DE RESUMEN ===== */
+        var summaryBtn = L.Control.extend({
+            options: { position: 'topleft' },
+            onAdd: function(map) {
+                var btn = L.DomUtil.create('button', 'summary-toggle-btn');
+                btn.innerHTML = '<i class="fas fa-chart-bar"></i>';
+                btn.title = 'Resumen del dashboard';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.addEventListener('click', function() {
+                    document.getElementById('summaryPanel').classList.toggle('active');
+                });
+                return btn;
+            }
+        });
+        new summaryBtn().addTo(map);
+
+        function buildSummary() {
+            var layers = [
+                { name: 'Descargas visibles', layer: layer_descargas_visibles_6, field: 'prioridad', colors: {'Critica':'#ff0005','Alta':'#ff9800','Media':'#ffe700','Baja':'#00ff15'} },
+                { name: 'Residuos sólidos', layer: layer_residuos_solidos_7, field: 'prioridad', colors: {'Critica':'#ff001a','Alta':'#ff7f00','Media':'#e1ff00'} },
+                { name: 'Puntos de muestreo', layer: layer_puntos_muestreo_5, field: 'prioridad', colors: {'Alta':'#ff1000','Media':'#fffb00','Bja':'#51c930'} },
+                { name: 'Erosión de ribera', layer: layer_erosion_riberas_4, field: 'severidad', colors: {'Alta':'#ff0024','Media':'#ffdf00'} },
+                { name: 'Subtramos GIRH', layer: layer_rio_ambatosubtramos_girh_priorizacion_2, field: 'm_prioridad_final', colors: {'Crítica':'#ff0024','Alta':'#ffb000'} },
+                { name: 'Zonas intervención', layer: layer_zonas_intervencion_3, field: 'prioridad', colors: {'Alta':'#ff8700','Media':'#fff400'} },
+                { name: 'Reportes comunitarios', layer: layer_reportes_hidrosociales_10, field: 'percepcion', colors: {'Negativa':'#ff002c','Positiva':'#2eff00'} },
+                { name: 'Accesos al río', layer: layer_accesos_rio_8, field: null, colors: {} },
+                { name: 'Actores hidrosociales', layer: layer_actores_hidrosociales_9, field: null, colors: {} },
+            ];
+            var html = '';
+            var totalAll = 0;
+            layers.forEach(function(item) {
+                var features = [];
+                item.layer.eachLayer(function(l) { features.push(l); });
+                var total = features.length;
+                totalAll += total;
+                html += '<div class="summary-group">';
+                html += '<div class="summary-group-title">' + item.name + '</div>';
+                if (item.field && Object.keys(item.colors).length > 0) {
+                    var counts = {};
+                    features.forEach(function(f) {
+                        var val = f.feature.properties[item.field] || 'Sin dato';
+                        counts[val] = (counts[val] || 0) + 1;
+                    });
+                    for (var k in counts) {
+                        var c = item.colors[k] || '#999';
+                        html += '<div class="summary-row"><span class="summary-label"><span class="summary-dot" style="background:'+c+'"></span>'+k+'</span><span class="summary-count">'+counts[k]+'</span></div>';
+                    }
+                } else {
+                    html += '<div class="summary-row"><span class="summary-label">Total</span><span class="summary-count">'+total+'</span></div>';
+                }
+                html += '</div>';
+            });
+            html += '<div class="summary-total"><span>Total de elementos</span><span>'+totalAll+'</span></div>';
+            document.getElementById('summaryBody').innerHTML = html;
+        }
+        buildSummary();
+
+        /* ===== PANEL DE GRAFICOS ===== */
+        var chartsBtn = L.Control.extend({
+            options: { position: 'topleft' },
+            onAdd: function(map) {
+                var container = L.DomUtil.create('div', 'leaflet-control leaflet-bar charts-control-wrapper');
+                var btn = L.DomUtil.create('button', 'charts-toggle-btn', container);
+                btn.innerHTML = '<i class="fas fa-chart-pie"></i>';
+                btn.title = 'Gráficos del dashboard';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.addEventListener('click', function() {
+                    var panel = document.getElementById('chartsPanel');
+                    panel.classList.toggle('active');
+                    if (panel.classList.contains('active') && !window._chartsReady) {
+                        setTimeout(buildCharts, 100);
+                    }
+                });
+                return container;
+            }
+        });
+        new chartsBtn().addTo(map);
+
+        /* ===== BOTON COMPARTIR VISTA ===== */
+        var shareBtn = L.Control.extend({
+            options: { position: 'bottomright' },
+            onAdd: function(map) {
+                var btn = L.DomUtil.create('button', 'share-btn');
+                btn.innerHTML = '<i class="fas fa-share-alt"></i>';
+                btn.title = 'Compartir esta vista';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.addEventListener('click', function() {
+                    var url = window.location.href;
+                    navigator.clipboard.writeText(url).then(function() {
+                        var toast = document.getElementById('shareToast');
+                        toast.classList.add('show');
+                        setTimeout(function() { toast.classList.remove('show'); }, 2500);
+                    });
+                });
+                return btn;
+            }
+        });
+        new shareBtn().addTo(map);
+
+        /* ===== BOTON CONCLUSIONES ===== */
+        var conclusionsBtn = L.Control.extend({
+            options: { position: 'bottomright' },
+            onAdd: function(map) {
+                var btn = L.DomUtil.create('button', 'conclusions-btn');
+                btn.innerHTML = '<i class="fas fa-clipboard-check"></i>';
+                btn.title = 'Conclusiones del estudio';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.addEventListener('click', function() {
+                    document.getElementById('conclusionsModal').classList.add('active');
+                });
+                return btn;
+            }
+        });
+        new conclusionsBtn().addTo(map);
+
+        document.getElementById('conclusionsModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+
+        /* ===== ACORDEONES ===== */
+        function toggleAccordion(btn) {
+            btn.classList.toggle('open');
+            var content = btn.nextElementSibling;
+            content.classList.toggle('open');
+        }
+
+        /* ===== LEYENDA FLOTANTE TOGGLE ===== */
+        document.getElementById('legendToggle').addEventListener('click', function() {
+            this.classList.toggle('collapsed');
+            document.getElementById('legendBody').classList.toggle('collapsed');
+        });
+
+        /* ===== GLOW EN RECUADRO DE ZONA DE ESTUDIO ===== */
+        if (studyGlow._path) {
+            studyGlow._path.classList.add('study-glow');
+        }
+
+        /* ===== ETIQUETA "ZONA DE ESTUDIO" ===== */
+        var studyLabel = L.divIcon({
+            className: 'study-area-label',
+            html: '<div class="study-label-badge"><i class="fas fa-map-marker-alt"></i> ZONA DE ESTUDIO</div>',
+            iconSize: [160, 26],
+            iconAnchor: [80, 13]
+        });
+        L.marker([studyAreaBounds[1][0], (studyAreaBounds[0][1] + studyAreaBounds[1][1]) / 2], {
+            icon: studyLabel,
+            interactive: false
+        }).addTo(map);
+
+        window._chartsReady = false;
+        function buildCharts() {
+            if (typeof Chart === 'undefined') return;
+            window._chartsReady = true;
+
+            var prioridadData = {};
+            var capasData = {};
+
+            var layersConfig = [
+                { name: 'Descargas', layer: layer_descargas_visibles_6, field: 'prioridad' },
+                { name: 'Residuos', layer: layer_residuos_solidos_7, field: 'prioridad' },
+                { name: 'Muestreo', layer: layer_puntos_muestreo_5, field: 'prioridad' },
+                { name: 'Erosión', layer: layer_erosion_riberas_4, field: 'severidad' },
+                { name: 'Subtramos', layer: layer_rio_ambatosubtramos_girh_priorizacion_2, field: 'm_prioridad_final' },
+                { name: 'Zonas', layer: layer_zonas_intervencion_3, field: 'prioridad' },
+                { name: 'Reportes', layer: layer_reportes_hidrosociales_10, field: 'percepcion' },
+                { name: 'Accesos', layer: layer_accesos_rio_8, field: null },
+                { name: 'Actores', layer: layer_actores_hidrosociales_9, field: null },
+            ];
+
+            var colorMap = {
+                'Critica':'#ff0005','Crítica':'#ff0024','Alta':'#ff9800','Media':'#ffe700',
+                'Baja':'#00ff15','Bja':'#51c930','Negativa':'#ff002c','Positiva':'#2eff00'
+            };
+
+            layersConfig.forEach(function(cfg) {
+                var count = 0;
+                cfg.layer.eachLayer(function(l) {
+                    count++;
+                    if (cfg.field) {
+                        var val = l.feature.properties[cfg.field] || 'Sin dato';
+                        prioridadData[val] = (prioridadData[val] || 0) + 1;
+                    }
+                });
+                capasData[cfg.name] = count;
+            });
+
+            // Grafico de torta - Prioridad
+            var pLabels = Object.keys(prioridadData);
+            var pValues = pLabels.map(function(k) { return prioridadData[k]; });
+            var pColors = pLabels.map(function(k) { return colorMap[k] || '#999'; });
+
+            new Chart(document.getElementById('chartPrioridad'), {
+                type: 'doughnut',
+                data: {
+                    labels: pLabels,
+                    datasets: [{ data: pValues, backgroundColor: pColors, borderWidth: 2, borderColor: '#fff' }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 10 }, padding: 8 } }
+                    }
+                }
+            });
+
+            // Grafico de barras - Capas
+            var cLabels = Object.keys(capasData);
+            var cValues = cLabels.map(function(k) { return capasData[k]; });
+
+            new Chart(document.getElementById('chartCapas'), {
+                type: 'bar',
+                data: {
+                    labels: cLabels,
+                    datasets: [{
+                        data: cValues,
+                        backgroundColor: ['#ff9800','#ff7f00','#ff1000','#ff0024','#ffb000','#fff400','#ff002c','#85b66f','#d5b43c'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, ticks: { font: { size: 10 } } },
+                        y: { ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+        /* ===== CONTROL DE FILTROS ===== */
+        var filterPanelBtn = L.Control.extend({
+            options: { position: 'bottomright' },
+            onAdd: function(map) {
+                var btn = L.DomUtil.create('button', 'filter-panel-btn');
+                btn.innerHTML = '<i class="fas fa-filter"></i>';
+                btn.title = 'Filtros por prioridad';
+                L.DomEvent.disableClickPropagation(btn);
+                btn.addEventListener('click', function() {
+                    document.getElementById('filterPanel').classList.toggle('active');
+                });
+                return btn;
+            }
+        });
+        new filterPanelBtn().addTo(map);
+
+        /* ===== LOGICA DE FILTROS ===== */
+        var filterLayers = {
+            'subtramos': { layer: layer_rio_ambatosubtramos_girh_priorizacion_2, field: 'm_prioridad_final', filters: {} },
+            'zonas': { layer: layer_zonas_intervencion_3, field: 'prioridad', filters: {} },
+            'erosion': { layer: layer_erosion_riberas_4, field: 'severidad', filters: {} },
+            'muestreo': { layer: layer_puntos_muestreo_5, field: 'prioridad', filters: {} },
+            'descargas': { layer: layer_descargas_visibles_6, field: 'prioridad', filters: {} },
+            'residuos': { layer: layer_residuos_solidos_7, field: 'prioridad', filters: {} },
+            'reportes': { layer: layer_reportes_hidrosociales_10, field: 'percepcion', filters: {} }
+        };
+
+        function applyFilter(layerKey) {
+            var info = filterLayers[layerKey];
+            var activeFilters = [];
+            for (var k in info.filters) {
+                if (info.filters[k]) activeFilters.push(k);
+            }
+            if (activeFilters.length === 0) {
+                info.layer.eachLayer(function(layer) {
+                    if (layer._originalStyle) {
+                        layer.setStyle(layer._originalStyle);
+                    } else {
+                        info.layer.resetStyle(layer);
+                    }
+                });
+                return;
+            }
+            info.layer.eachLayer(function(layer) {
+                var val = layer.feature.properties[info.field];
+                if (activeFilters.indexOf(val) === -1) {
+                    if (!layer._originalStyle) {
+                        layer._originalStyle = layer.options.style ? layer.options.style(layer.feature || layer) : {};
+                    }
+                    layer.setStyle({ opacity: 0, fillOpacity: 0 });
+                } else {
+                    if (layer._originalStyle) {
+                        layer.setStyle(layer._originalStyle);
+                        delete layer._originalStyle;
+                    } else {
+                        info.layer.resetStyle(layer);
+                    }
+                }
+            });
+        }
+
+        function toggleFilter(layerKey, value) {
+            filterLayers[layerKey].filters[value] = !filterLayers[layerKey].filters[value];
+            var btn = document.querySelector('[data-layer="'+layerKey+'"][data-value="'+value+'"]');
+            if (btn) btn.classList.toggle('inactive');
+            applyFilter(layerKey);
+        }
+
+        function showAllFilters() {
+            for (var k in filterLayers) {
+                filterLayers[k].filters = {};
+            }
+            document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('inactive'); });
+            for (var k in filterLayers) {
+                applyFilter(k);
+            }
+        }
+
+        function clearAllFilters() {
+            for (var k in filterLayers) {
+                filterLayers[k].filters = {};
+            }
+            document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('inactive'); });
+            for (var k in filterLayers) {
+                filterLayers[k].layer.eachLayer(function(layer) {
+                    if (layer._originalStyle) {
+                        layer.setStyle(layer._originalStyle);
+                        delete layer._originalStyle;
+                    }
+                    filterLayers[k].layer.resetStyle(layer);
+                });
+            }
+        }
+
+        /* ===== CERRAR MODAL CON CLICK FUERA ===== */
+        document.getElementById('infoModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
+        });
+
+        /* ===== ABRIR MODAL AL CARGAR ===== */
+        setTimeout(function() {
+            document.getElementById('infoModal').classList.add('active');
+        }, 500);
+
+        /* ===== ANIMACION INTERMITENTE EN PUNTOS ===== */
+        var pointLayers = [
+            layer_puntos_muestreo_5,
+            layer_descargas_visibles_6,
+            layer_residuos_solidos_7,
+            layer_accesos_rio_8,
+            layer_actores_hidrosociales_9,
+            layer_reportes_hidrosociales_10
+        ];
+        function applyGlowToLayer(layer) {
+            layer.eachLayer(function(f) {
+                if (f._path) {
+                    f._path.classList.add('pulse-light');
+                    var p = f._path.parentNode;
+                    while (p && p.tagName !== 'svg') p = p.parentNode;
+                    if (p) p.classList.add('glow-svg');
+                }
+            });
+        }
+        function refreshGlow() {
+            pointLayers.forEach(function(layer) {
+                if (map.hasLayer(layer)) applyGlowToLayer(layer);
+            });
+            applyGlowToLine(layer_tramo_rio_ambato_1);
+        }
+        function applyGlowToLine(layer) {
+            if (!map.hasLayer(layer)) return;
+            layer.eachLayer(function(f) {
+                if (f._path) {
+                    f._path.classList.add('pulse-light-soft');
+                    var p = f._path.parentNode;
+                    while (p && p.tagName !== 'svg') p = p.parentNode;
+                    if (p) p.classList.add('glow-svg-soft');
+                }
+            });
+        }
+        setTimeout(refreshGlow, 800);
+        map.on('zoomend', function() { setTimeout(refreshGlow, 300); });
+        map.on('layeradd', function() { setTimeout(refreshGlow, 300); });
+
+        /* ===== TITULOS EN POPUPS ===== */
+        var popupLayerTitles = {};
+        popupLayerTitles[L.Util.stamp(layer_tramo_rio_ambato_1)] = 'Tramo Río Ambato';
+        popupLayerTitles[L.Util.stamp(layer_rio_ambatosubtramos_girh_priorizacion_2)] = 'Subtramos GIRH';
+        popupLayerTitles[L.Util.stamp(layer_zonas_intervencion_3)] = 'Zonas de Intervención';
+        popupLayerTitles[L.Util.stamp(layer_erosion_riberas_4)] = 'Erosión de Riberas';
+        popupLayerTitles[L.Util.stamp(layer_puntos_muestreo_5)] = 'Puntos de Muestreo';
+        popupLayerTitles[L.Util.stamp(layer_descargas_visibles_6)] = 'Descargas Visibles';
+        popupLayerTitles[L.Util.stamp(layer_residuos_solidos_7)] = 'Residuos Sólidos';
+        popupLayerTitles[L.Util.stamp(layer_accesos_rio_8)] = 'Accesos al Río';
+        popupLayerTitles[L.Util.stamp(layer_actores_hidrosociales_9)] = 'Actores Hidrosociales';
+        popupLayerTitles[L.Util.stamp(layer_reportes_hidrosociales_10)] = 'Reportes Hidrosociales';
+
+        map.on('popupopen', function(e) {
+            var src = e.popup._source;
+            if (!src) return;
+            var layerId = null;
+            for (var id in src._eventParents) {
+                if (popupLayerTitles[id] !== undefined) { layerId = id; break; }
+            }
+            if (layerId === null) return;
+            var title = popupLayerTitles[layerId];
+            var contentNode = e.popup._contentNode;
+            if (!contentNode || contentNode.querySelector('.popup-title')) return;
+            var titleDiv = document.createElement('div');
+            titleDiv.className = 'popup-title';
+            titleDiv.textContent = title;
+            contentNode.insertBefore(titleDiv, contentNode.firstChild);
+        });
+        </script>
+    </body>
+</html>
